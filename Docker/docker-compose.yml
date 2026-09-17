@@ -1,0 +1,36 @@
+# APK:plugin:AES70 — the AES70 (OCP.1 over TCP) bridge, one container.
+#     COMPOSE_PROFILES=control docker compose -f 'APK:PODS/POD:APK/APK:plugin:AES70/Docker/docker-compose.yml' up -d --build
+# Normally started with the other plugins, by node role (see APK:plugins:Build):
+#     COMPOSE_PROFILES=instruments,control docker compose -f 'APK:PODS/POD:APK/APK:plugins:Build/Docker/docker-compose.yml' up -d
+# The image, the capability floor, the broker variables and the healthcheck are
+# the base service in APK:plugins:Build/Docker/plugin-base.yml; this file says
+# only what is THIS plugin's. No bind mounts, so no `bind:` sub-key to carry.
+
+# ONE PROJECT WITH THE REST (`apk-audio`), so the plugins clump with the node.
+name: apk-audio
+
+services:
+  aes70:
+    extends:
+      file: "../../APK:plugins:Build/Docker/plugin-base.yml"
+      service: plugin-host
+    container_name: Plugin-AES70
+    command: ["apk-aes70"]
+    profiles: [control]
+    # HOST NETWORKING, NOT THE BRIDGE audit §10.2 suggested. The target in
+    # config.ini is 127.0.0.1:50014, and the orchestrator reached it from the
+    # host's namespace; on a bridge that address is the container itself and
+    # the bridge would connect to nothing, quietly, for ever. It opens one
+    # outbound TCP client and listens on nothing, so host networking grants it
+    # no port. APK_AES70_HOST / APK_AES70_PORT point it elsewhere.
+    environment:
+      APK_AES70_HOST: ${APK_AES70_HOST:-}
+      APK_AES70_PORT: ${APK_AES70_PORT:-}
+
+volumes:
+  # LOGGER STORAGE — owned by DATABSE:volume:Log STORAGE, which is up first.
+  apk-audio-logs:
+    name: apk-audio-logs
+    external: true
+  mac-lookup-cache:
+    name: apk-audio-mac-lookup-cache
