@@ -1,9 +1,9 @@
 # APK:plugin:AES70 — the AES70 (OCP.1 over TCP) bridge, one container.
-#     COMPOSE_PROFILES=control docker compose -f 'APK:PODS/POD:APK/APK:plugin:AES70/Docker/docker-compose.yml' up -d --build
-# Normally started with the other plugins, by node role (see APK:plugins:Build):
-#     COMPOSE_PROFILES=instruments,control docker compose -f 'APK:PODS/POD:APK/APK:plugins:Build/Docker/docker-compose.yml' up -d
+#     COMPOSE_PROFILES=control docker compose -f 'APK:PODS/POD:APK_THICK/APK:plugin:AES70/Docker/docker-compose.yml' up -d --build
+# Normally started with the other plugins, by node role (see discovery):
+#     COMPOSE_PROFILES=instruments,control docker compose -f 'APK:PODS/POD:APK_THICK/discovery/Docker/docker-compose.yml' up -d
 # The image, the capability floor, the broker variables and the healthcheck are
-# the base service in APK:plugins:Build/Docker/plugin-base.yml; this file says
+# the base service in discovery/Docker/plugin-base.yml; this file says
 # only what is THIS plugin's. No bind mounts, so no `bind:` sub-key to carry.
 
 # ONE PROJECT WITH THE REST (`apk-audio`), so the plugins clump with the node.
@@ -12,7 +12,7 @@ name: apk-audio
 services:
   aes70:
     extends:
-      file: "../../APK:plugins:Build/Docker/plugin-base.yml"
+      file: "../../../discovery/Docker/plugin-base.yml"
       service: plugin-host
     container_name: Plugin-AES70
     command: ["apk-aes70"]

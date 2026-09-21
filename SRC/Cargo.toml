@@ -2,14 +2,14 @@
 name = "apkaudio-aes70"
 version = "0.1.0"
 edition.workspace = true
-workspace = "../../APK:plugins:Build/SRC"
+workspace = "../../../discovery/SRC"
 
 [dependencies]
 # The container entry point in src/bin/apk-aes70.rs (PLAN-3316.01): the bridge
 # that was orchestrator/src/services/bridges.rs, republishing onto MQTT.
-apk-plugin-runner = { path = "../../APK:plugins:Build/SRC/RUNNER" }
+apk-plugin-runner = { path = "../../../discovery/SRC/RUNNER" }
 rumqttc = "0.24"
-apkaudio-contracts = { path = "../../APK:BareMetal/SRC/contracts/rust" }
+apkaudio-contracts = { path = "../../../BareMetal/SRC/contracts/rust" }
 tokio = { version = "1.36", features = ["full"] }
 nom = "7.1.3"
 serde = { version = "1.0", features = ["derive"] }

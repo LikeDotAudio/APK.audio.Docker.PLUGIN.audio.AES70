@@ -4,7 +4,7 @@ The AES70 bridge — OCP.1 over TCP republished under the crate's configured top
 
 | | |
 |---|---|
-| **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs a binary from the shared plugin image built by `APK:plugins:Build` |
+| **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs a binary from the shared plugin image built by `APK:discovery` |
 | **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) — bin `apk-aes70`; oaRustCore and the plugin image build it |
 | **Profile** | `control` |
 | **Talks to** | the broker; the OCP.1 device in `config.ini` (`APK_AES70_HOST` / `APK_AES70_PORT`) |
