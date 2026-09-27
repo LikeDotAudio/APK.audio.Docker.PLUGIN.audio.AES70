@@ -3,7 +3,7 @@
 //! The parser graded against captured frames — header, body and refusals.
 
 use crate::test_fixtures::*;
-use crate::self_test_sync_is_enforced;
+use crate::self_test::wire_checks::sync_is_enforced;
 use crate::wire::{parse_pdu, OcaMessage, PduType, SYNC_VAL};
 
 #[test]
@@ -158,8 +158,8 @@ fn a_keepalive_carries_seconds_or_milliseconds_and_both_come_back_in_ms() {
 fn a_frame_with_a_wrong_sync_byte_is_refused() {
     // The frame is one this parser accepts, so the corrupted byte is the
     // only thing that can account for the refusal.
-    assert_eq!(self_test_sync_is_enforced(CMD_GET_MODEL_DESCRIPTION), Ok(()));
-    assert_eq!(self_test_sync_is_enforced(RSP_MODEL_DESCRIPTION), Ok(()));
+    assert_eq!(sync_is_enforced(CMD_GET_MODEL_DESCRIPTION), Ok(()));
+    assert_eq!(sync_is_enforced(RSP_MODEL_DESCRIPTION), Ok(()));
 }
 
 #[test]

@@ -31,6 +31,8 @@
 
 use apkaudio_contracts::self_test::{Check, Depth, Report};
 
+pub(crate) mod wire_checks;
+
 /// The topic segment this crate owns — the `{proto}` in
 /// `APK.audio/System/Protocols/{proto}/…`, and the name its report is filed
 /// under. It must match the section in `config.ini`, which is what
@@ -75,7 +77,7 @@ pub fn self_test(depth: Depth) -> Report {
     // eight-byte header `parse_pdu` read -- no SyncVal, no PduType -- so the
     // check was green for the crate's whole life while the parser could not
     // read a conformant device. A codec bug shared by both ends cancels out.
-    // PLAN-662.01, and the provenance of every byte is in `crate::tests`.
+    // PLAN-662.01, and the provenance of every byte is in `crate::test_fixtures`.
 
     // CommandRrq, GetModelDescription on OcaDeviceManager (ONo 1), methodID
     // {3, 6}, handle 7. Encoded by the vendored upstream aes70py.
@@ -99,13 +101,13 @@ pub fn self_test(depth: Depth) -> Report {
         "an_ocp1_command_frame_round_trips_to_its_object_and_method",
         Depth::Own,
         "object 1, method 0x00030006, read out of a 27-byte captured CommandRrq",
-        crate::self_test_parse_command(COMMAND, 1, 0x0003_0006),
+        wire_checks::parse_command(COMMAND, 1, 0x0003_0006),
     ));
     report.record(Check::from_result(
         "an_ocp1_response_frame_round_trips_to_its_handle_and_status",
         Depth::Own,
         "handle 7, status 0, 33 parameter bytes, out of a 53-byte captured Response",
-        crate::self_test_parse_response(RESPONSE, 7, 0, 33),
+        wire_checks::parse_response(RESPONSE, 7, 0, 33),
     ));
     report.record(Check::from_result(
         "a_frame_whose_sync_byte_is_wrong_is_refused",
@@ -202,8 +204,8 @@ fn device_answers_ocp1() -> Result<(), String> {
 /// exactly what the eight-byte reader did, and why it looked like it was
 /// checking something.
 fn sync_byte_is_enforced(command: &[u8], response: &[u8]) -> Result<(), String> {
-    crate::self_test_sync_is_enforced(command)?;
-    crate::self_test_sync_is_enforced(response)
+    wire_checks::sync_is_enforced(command)?;
+    wire_checks::sync_is_enforced(response)
 }
 
 /// The four self-test topics, built. An error here is a module name that
