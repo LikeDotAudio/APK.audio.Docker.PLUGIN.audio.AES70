@@ -39,7 +39,7 @@
 //! the parser's own misunderstanding — a codec bug shared by both ends cancels
 //! out. The frames there come off the wire from `aes70_device.py`, or out of
 //! the vendored upstream aes70py encoder pinned in
-//! `APK:PODS/PROTOCOL:DEV:AES70/SRC/upstream.json`. Do not add a frame to that
+//! `APK:PODS/PROTOCOL.DEV.AES70/SRC/upstream.json`. Do not add a frame to that
 //! file that was written by hand to match this parser.
 //!
 //! ONE lint is allowed crate-wide and it is not this crate's code:
