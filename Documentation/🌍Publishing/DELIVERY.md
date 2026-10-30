@@ -31,5 +31,5 @@ At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoin
 
 - The monorepo CI builds and tests nothing here (`.github/workflows/ci.yml` only deploys the website).
 - No registry: the image is built on each bench.
-- `cargo check --features python` is not part of any routine; the pyo3 door is exercised only when oaRustCore is built.
+- `cargo check --features python` is not part of any routine; the pyo3 door is exercised only when oaRustCore is built, which the NODE.BareMetal image does (its build imports `oaRustCore.aes70_ocp1`).
 - Re-capturing the `RSP_*` fixtures after a change to `aes70_device.py` is manual (see `SRC/src/test_fixtures.rs`).
