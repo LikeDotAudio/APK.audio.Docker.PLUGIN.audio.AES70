@@ -8,6 +8,6 @@ mod parse;
 mod pdu;
 
 pub(crate) use constants::{HEADER_AFTER_SYNC, SYNC_VAL};
-pub use encode::encode_command_rrq;
+pub use encode::{encode_add_subscription, encode_add_subscription2, encode_command_rrq, encode_keepalive};
 pub use parse::parse_pdu;
 pub use pdu::{OcaMessage, OcaPdu, PduType};

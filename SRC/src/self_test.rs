@@ -150,9 +150,11 @@ fn device_answers_ocp1() -> Result<(), String> {
     use std::net::{TcpStream, ToSocketAddrs};
     use std::time::Duration;
 
-    // The agent's own address, parsed once in `lib.rs`. A Device check
-    // aimed anywhere else would certify something nobody is talking to.
-    let (host, port) = crate::configured_target()?;
+    // The address the bridge actually dials — `config.ini` with the
+    // APK_AES70_HOST / APK_AES70_PORT override applied, through the same
+    // `crate::target` the binary calls. A Device check aimed anywhere else
+    // would certify something nobody is talking to. LOOSE-aes70-self-test.
+    let (host, port) = crate::target()?;
     let address = format!("{host}:{port}");
     let resolved = address
         .to_socket_addrs()

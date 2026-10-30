@@ -15,7 +15,7 @@ Was a pump in `orchestrator/src/services/bridges.rs`. Moved into its own contain
 
 ## What it does
 
-The bridge connects, reads, and never writes to the device: the only frame this crate can build is `encode_command_rrq`, and only the Device-depth self test sends it. Every whole frame read is parsed by the one OCP.1 reader and each message becomes one publish under `<topic>` (`APK.audio/System/Protocols/aes70`):
+On every connect the bridge opens the conversation, then reads: it sends a KeepAlive announcing `keepalive_s` (10 s) and re-sends it on that interval, and asks OcaSubscriptionManager (ONo 4) for `AddSubscription2` on the PropertyChanged event of each object in `subscribe_onos` (1, 100), retrying once as the AES70-2015 `AddSubscription` when a device refuses. A device that only talks after negotiation is heard from, and a quiet one answers the KeepAlive inside `idle_timeout_ms`. The Device-depth self test sends one more frame, `encode_command_rrq` (GetModelDescription), to the same `host:port` the bridge dials — the environment override included. Every whole frame read is parsed by the one OCP.1 reader and each message becomes one publish under `<topic>` (`APK.audio/System/Protocols/aes70`):
 
 | Message | Address under `<topic>/` | Payload |
 |---|---|---|
@@ -28,11 +28,11 @@ Parameters are counted, not decoded. `apk-plugin-runner` adds the plugin's own `
 
 | File | What is in it |
 |---|---|
-| `SRC/src/wire/` | the ten-byte OCP.1 header (SyncVal `0x3B`, version, PduSize, PduType, MessageCount) and the four message layouts the PduType selects; `encode_command_rrq` |
+| `SRC/src/wire/` | the ten-byte OCP.1 header (SyncVal `0x3B`, version, PduSize, PduType, MessageCount) and the four message layouts the PduType selects; the writers `encode_command_rrq`, `encode_keepalive`, `encode_add_subscription2`, `encode_add_subscription` |
 | `SRC/src/stream/` | `Ocp1Reader` — turns a TCP byte stream into whole frames; `frame_status` tells *short, wait* from *wrong, refuse* |
-| `SRC/src/agent/` | `Aes70Agent::start` — a session per connection, reconnecting with `apkaudio_contracts::broker_backoff` pacing for as long as anyone listens; a peer silent for `idle_timeout_ms` (30 s) is given up on |
+| `SRC/src/agent/` | `Aes70Agent::start` — a session per connection, reconnecting with `apkaudio_contracts::broker_backoff` pacing for as long as anyone listens; each session opens with a KeepAlive and the subscriptions, re-sends the KeepAlive every `keepalive_s`; a peer silent for `idle_timeout_ms` (30 s) is given up on |
 | `SRC/src/event.rs` | `event_for` — the bus address contract above |
-| `SRC/src/config.rs` | `configured_target`, `configured_topic`, `configured_idle_timeout` — all read the `config.ini` baked in with `include_str!` |
+| `SRC/src/config.rs` | `configured_target`, `configured_topic`, `configured_idle_timeout`, `configured_keepalive`, `configured_subscriptions` — all read the `config.ini` baked in with `include_str!`; `target()` applies `APK_AES70_HOST` / `APK_AES70_PORT` for the bridge and the self test alike |
 | `SRC/src/ocp1.rs` | (feature `python`) `OcaParser.decode(bytes)` over the same `parse_pdu` |
 | `SRC/src/self_test.rs` | own-depth checks on captured frames; one Device-depth check that sends GetModelDescription to the device and parses the answer |
 
@@ -40,11 +40,11 @@ Parameters are counted, not decoded. `apk-plugin-runner` adds the plugin's own `
 
 ```sh
 cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test -p apkaudio-aes70            # 38 tests, on captured or third-party frames (src/test_fixtures.rs)
+cargo test -p apkaudio-aes70            # 44 tests, on captured or third-party frames (src/test_fixtures.rs)
 COMPOSE_PROFILES=control docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml' up -d --build
 ```
 
-Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 38 passed.
+Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 44 passed.
 
 ## Philosophy
 

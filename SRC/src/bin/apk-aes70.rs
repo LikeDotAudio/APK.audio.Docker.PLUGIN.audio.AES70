@@ -26,11 +26,10 @@ fn main() {
     )
 }
 
+/// `apkaudio_aes70::target()` applies the override — the same call the
+/// Device self test makes, so both aim at one address.
 fn agent() -> Result<apkaudio_aes70::Aes70Agent, String> {
-    let (host, port) = apkaudio_aes70::configured_target()?;
-    let host = std::env::var("APK_AES70_HOST").ok().filter(|h| !h.trim().is_empty()).unwrap_or(host);
-    let port = std::env::var("APK_AES70_PORT").ok().and_then(|p| p.trim().parse().ok()).unwrap_or(port);
-    Ok(apkaudio_aes70::Aes70Agent::new(host, port))
+    apkaudio_aes70::Aes70Agent::from_config()
 }
 
 fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {

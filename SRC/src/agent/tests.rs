@@ -236,3 +236,104 @@ fn the_agent_takes_its_target_from_config_ini() {
     assert_eq!(agent.target_ip, host);
     assert_eq!(agent.target_port, port);
 }
+
+// ------------------------------------------- the session opens a conversation
+//
+// LOOSE-aes70-agent: the bridge only listened, so a device that speaks only
+// after negotiation said nothing and the idle deadline dropped it every 30 s.
+
+/// Read exactly `n` bytes from the peer side, or fail the test after 5 s.
+async fn read_exactly(socket: &mut tokio::net::TcpStream, n: usize) -> Vec<u8> {
+    use tokio::io::AsyncReadExt;
+    let mut got = vec![0u8; n];
+    tokio::time::timeout(std::time::Duration::from_secs(5), socket.read_exact(&mut got))
+        .await
+        .expect("the agent did not send what it should have")
+        .expect("read failed");
+    got
+}
+
+/// On connect the agent announces its heartbeat, then asks for
+/// AddSubscription2 on every configured object, handles from 1 — the exact
+/// bytes upstream aes70py would send.
+#[tokio::test]
+async fn the_session_opens_with_a_keepalive_and_subscriptions() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (tx, _rx) = mpsc::channel(16);
+    let agent = Aes70Agent::new("127.0.0.1".to_string(), port)
+        .with_negotiation(Some(std::time::Duration::from_secs(5)), vec![1, 100]);
+    let session = tokio::spawn(async move { agent.session(&tx).await });
+
+    let (mut socket, _) = listener.accept().await.unwrap();
+    let keepalive = crate::encode_keepalive(std::time::Duration::from_secs(5));
+    assert_eq!(read_exactly(&mut socket, keepalive.len()).await, keepalive);
+    for (handle, ono) in [(1, 1), (2, 100)] {
+        let want = crate::encode_add_subscription2(handle, ono);
+        assert_eq!(read_exactly(&mut socket, want.len()).await, want, "subscription to ONo {ono}");
+    }
+    session.abort();
+}
+
+/// A device that refuses AddSubscription2 (an AES70-2015 device answers
+/// NotImplemented) is asked once more in the older AddSubscription form.
+#[tokio::test]
+async fn a_refused_subscription2_is_retried_as_addsubscription() {
+    use tokio::io::AsyncWriteExt;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (tx, mut rx) = mpsc::channel(16);
+    let agent = Aes70Agent::new("127.0.0.1".to_string(), port).with_negotiation(None, vec![100]);
+    let session = tokio::spawn(async move { agent.session(&tx).await });
+
+    let (mut socket, _) = listener.accept().await.unwrap();
+    let v2 = crate::encode_add_subscription2(1, 100);
+    assert_eq!(read_exactly(&mut socket, v2.len()).await, v2);
+    // Response, handle 1, status 8 (NotImplemented), no parameters.
+    let refusal = [
+        0x3b, 0x00, 0x01, 0x00, 0x00, 0x00, 0x13, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, 0x0a,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x00,
+    ];
+    socket.write_all(&refusal).await.unwrap();
+    let v1 = crate::encode_add_subscription(2, 100);
+    assert_eq!(read_exactly(&mut socket, v1.len()).await, v1);
+    // The refusal still reaches the bus as the Response it was.
+    let event = rx.recv().await.unwrap();
+    assert_eq!(event.address, "Handle/1/Status/8");
+    session.abort();
+}
+
+/// A device that only answers KeepAlives — the negotiated-but-quiet case —
+/// keeps the session alive well past the idle deadline, because the agent's
+/// own heartbeat draws one out of it each interval.
+#[tokio::test]
+async fn a_device_that_only_echoes_keepalives_is_not_idle() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let idle = std::time::Duration::from_millis(300);
+    let (tx, _rx) = mpsc::channel(64);
+    let agent = Aes70Agent::new("127.0.0.1".to_string(), port)
+        .with_idle_timeout(idle)
+        .with_negotiation(Some(std::time::Duration::from_millis(100)), vec![]);
+    let session = tokio::spawn(async move { agent.session(&tx).await });
+
+    let (mut socket, _) = listener.accept().await.unwrap();
+    // Echo every KeepAlive (14 bytes: 100 ms is not whole seconds) — what
+    // aes70_device.py does — for five idle windows.
+    let echo = tokio::spawn(async move {
+        let mut frame = [0u8; 14];
+        loop {
+            if socket.read_exact(&mut frame).await.is_err() {
+                return;
+            }
+            if socket.write_all(&frame).await.is_err() {
+                return;
+            }
+        }
+    });
+    tokio::time::sleep(idle * 5).await;
+    assert!(!session.is_finished(), "the session ended although the device answered every KeepAlive");
+    session.abort();
+    echo.abort();
+}

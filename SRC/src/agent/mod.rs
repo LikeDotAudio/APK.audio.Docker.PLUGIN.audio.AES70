@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use crate::{configured_idle_timeout, configured_target};
+use crate::{configured_idle_timeout, configured_keepalive, configured_subscriptions, target};
 
 mod session;
 mod supervisor;
@@ -21,6 +21,12 @@ pub struct Aes70Agent {
     /// `configured_idle_timeout`. A field rather than a call inside the read
     /// loop so a test can stand up a silent listener and not wait 30 s for it.
     pub idle_timeout: Duration,
+    /// The KeepAlive heartbeat announced on connect and re-sent on that
+    /// interval (`configured_keepalive`); `None` sends none.
+    pub keepalive: Option<Duration>,
+    /// The ONos whose PropertyChanged event is subscribed to on connect
+    /// (`configured_subscriptions`).
+    pub subscribe: Vec<u32>,
 }
 
 impl Aes70Agent {
@@ -29,6 +35,8 @@ impl Aes70Agent {
             target_ip,
             target_port,
             idle_timeout: configured_idle_timeout(),
+            keepalive: configured_keepalive(),
+            subscribe: configured_subscriptions(),
         }
     }
 
@@ -42,9 +50,17 @@ impl Aes70Agent {
         self
     }
 
-    /// The agent pointed at the address in this crate's own `config.ini`.
+    /// The same agent, with the session's opening overridden — for tests.
+    pub fn with_negotiation(mut self, keepalive: Option<Duration>, subscribe: Vec<u32>) -> Self {
+        self.keepalive = keepalive;
+        self.subscribe = subscribe;
+        self
+    }
+
+    /// The agent pointed at `target()`: `config.ini`, with the environment's
+    /// `APK_AES70_HOST` / `APK_AES70_PORT` applied.
     pub fn from_config() -> Result<Self, String> {
-        let (host, port) = configured_target()?;
+        let (host, port) = target()?;
         Ok(Self::new(host, port))
     }
 }

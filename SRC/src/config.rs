@@ -41,6 +41,60 @@ pub fn configured_target() -> Result<(String, u16), String> {
     }
 }
 
+/// The address the bridge actually dials: `config.ini`'s `host`/`port`, unless
+/// `APK_AES70_HOST` / `APK_AES70_PORT` say otherwise.
+///
+/// THE ONE PLACE THE OVERRIDE IS APPLIED. It lived in `bin/apk-aes70.rs` alone,
+/// so in a container whose compose file sets the override the bridge dialled
+/// the host while the `Depth::Device` self test still graded `127.0.0.1` — the
+/// container itself. The binary, `Aes70Agent::from_config` and the self test
+/// all call this now. LOOSE-aes70-self-test.
+pub fn target() -> Result<(String, u16), String> {
+    target_with(
+        std::env::var("APK_AES70_HOST").ok(),
+        std::env::var("APK_AES70_PORT").ok(),
+    )
+}
+
+/// `target` with the two variables passed in, so a test needs no process env.
+/// An empty host or an unparsable port is no override at all.
+pub fn target_with(host: Option<String>, port: Option<String>) -> Result<(String, u16), String> {
+    let (file_host, file_port) = configured_target()?;
+    let host = host.filter(|h| !h.trim().is_empty()).map(|h| h.trim().to_string()).unwrap_or(file_host);
+    let port = port.and_then(|p| p.trim().parse().ok()).unwrap_or(file_port);
+    Ok((host, port))
+}
+
+/// One `key = value` out of the baked-in ini, trimmed; `None` when absent.
+fn ini_value(key: &str) -> Option<String> {
+    CONFIG_INI.lines().find_map(|line| {
+        let (k, v) = line.split_once('=')?;
+        (k.trim() == key).then(|| v.trim().to_string())
+    })
+}
+
+/// The KeepAlive heartbeat the bridge announces on connect and then keeps, or
+/// `None` when `keepalive_s` is 0. Absent or unreadable: 10 s.
+///
+/// AES70-3's negotiation: once a controller sends KeepAlive(t), the device
+/// sends one at least every t when it has nothing else to say, and either side
+/// may drop a link silent for 3·t. 10 s against the 30 s `idle_timeout_ms` is
+/// exactly that ratio, so a live device that is merely quiet is heard from
+/// three times inside every idle window. LOOSE-aes70-agent.
+pub fn configured_keepalive() -> Option<Duration> {
+    let seconds = ini_value("keepalive_s").and_then(|v| v.parse::<u64>().ok()).unwrap_or(10);
+    (seconds > 0).then(|| Duration::from_secs(seconds))
+}
+
+/// The objects whose PropertyChanged event the bridge subscribes to on every
+/// connect (`subscribe_onos`, comma-separated ONos). Absent: none. A device
+/// that sends notifications only to a subscriber says nothing without this.
+pub fn configured_subscriptions() -> Vec<u32> {
+    ini_value("subscribe_onos")
+        .map(|v| v.split(',').filter_map(|n| n.trim().parse::<u32>().ok()).collect())
+        .unwrap_or_default()
+}
+
 /// The topic prefix every event from this agent is published under, out of its
 /// own `config.ini`.
 ///
@@ -114,4 +168,28 @@ pub fn configured_idle_timeout() -> Duration {
         }
     }
     Duration::from_secs(30)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_override_moves_the_target_and_an_empty_one_does_not() {
+        let file = configured_target().unwrap();
+        assert_eq!(target_with(None, None).unwrap(), file);
+        assert_eq!(
+            target_with(Some("host.docker.internal".into()), Some("65000".into())).unwrap(),
+            ("host.docker.internal".to_string(), 65000)
+        );
+        assert_eq!(target_with(Some("  ".into()), Some("nope".into())).unwrap(), file);
+    }
+
+    #[test]
+    fn the_shipped_ini_negotiates() {
+        assert_eq!(configured_keepalive(), Some(Duration::from_secs(10)));
+        assert_eq!(configured_subscriptions(), vec![1, 100]);
+        // Three heartbeats fit in one idle window, as AES70-3's 3·t rule wants.
+        assert!(configured_keepalive().unwrap() * 3 <= configured_idle_timeout());
+    }
 }

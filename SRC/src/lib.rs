@@ -5,9 +5,11 @@
 //! Owns: the OCP.1 frame reader — the ten-byte header AES70-3 puts in front of
 //! every PDU, the four message layouts the PduType byte selects between, the
 //! bus address each one turns into, and the accumulation buffer that turns a
-//! TCP byte stream into those frames. It is a reader with one exception:
-//! `encode_command_rrq` builds the single command shape that lets `self_test`
-//! ask a live device a question, and this crate writes nothing else.
+//! TCP byte stream into those frames. It writes four things and nothing else:
+//! `encode_command_rrq`, the one question `self_test` asks a live device, and
+//! the session's opening — `encode_keepalive` and `encode_add_subscription2`
+//! (with `encode_add_subscription` as the AES70-2015 fallback) — without which
+//! a device that speaks only after negotiation says nothing at all.
 //!
 //! A TCP READ IS NOT A FRAME, IN EITHER DIRECTION. One PDU may arrive as two
 //! reads and two PDUs may arrive as one, so `Aes70Agent::start` owns no
@@ -59,10 +61,16 @@ pub(crate) mod test_fixtures;
 mod wire;
 
 pub use agent::{Aes70Agent, Session, SessionEnd};
-pub use config::{configured_idle_timeout, configured_target, configured_topic};
+pub use config::{
+    configured_idle_timeout, configured_keepalive, configured_subscriptions, configured_target,
+    configured_topic, target,
+};
 pub use event::Aes70Event;
 pub use stream::{frame_status, FrameStatus, Ocp1Reader, ReaderFault};
-pub use wire::{encode_command_rrq, parse_pdu, OcaMessage, OcaPdu, PduType};
+pub use wire::{
+    encode_add_subscription, encode_add_subscription2, encode_command_rrq, encode_keepalive, parse_pdu,
+    OcaMessage, OcaPdu, PduType,
+};
 
 // `self_test.rs` reads the same baked-in ini the agent does.
 pub(crate) use config::CONFIG_INI;
