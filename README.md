@@ -63,5 +63,5 @@ Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 44 passed.
 *© 2026 — Written & Maintained by Anthony P. Kuzub. MIT Licence.*
 
 <!-- wiki:smoke -->
-**Smoke test** — ✅ PASS 2/2 since 2026-10-30 14:35 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+**Smoke test** — ✅ PASS 2/2 since 2026-10-30 14:44 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
 <!-- /wiki:smoke -->

@@ -4,13 +4,13 @@ Is `PLUGIN.AES70` deployed? Written by `.apk.scripts/smoke.py` from the module's
 
 ← [Wiki home](../README.md)
 
-**✅ PASS** — 2/2 checks, since 2026-10-30 14:35 EDT
+**✅ PASS** — 2/2 checks, since 2026-10-30 14:44 EDT
 
 | Check | Target | Result | Detail |
 |---|---|---|---|
 | pushed | [APK.audio.Docker.PLUGIN.audio.AES70](https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) | ✅ | HEAD is on origin |
-| container | `Plugin-AES70` | ✅ | running, healthy |
+| container | `Plugin-AES70` | ✅ | on-demand, parked (exited 143) — raised by the engine when asked |
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THICK/PLUGINS/PLUGIN.AES70`
 
-<!-- smoke:sig 99d3ffcad98a since 2026-10-30 14:35 EDT -->
+<!-- smoke:sig 81bdc255659f since 2026-10-30 14:44 EDT -->
