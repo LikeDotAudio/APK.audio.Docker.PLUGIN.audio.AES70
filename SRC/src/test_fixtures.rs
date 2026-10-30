@@ -28,17 +28,13 @@
 //!   `OcaSubscriptionManager.AddSubscription2` / `.AddSubscription` with
 //!   a capturing stand-in for the device, then `encode_message`.
 //!
-//! **AND NOTHING SELECTS THIS CRATE WHEN THAT DEVICE FILE CHANGES.** The
-//! three `RSP_*` arrays are a recording of `aes70_device.py`'s output, so
-//! an edit to a field width there — the thing AES70-3 pins and the thing
-//! these bytes encode — leaves the fixture answering, its own self-test
-//! passing, and these three arrays a record of a device that no longer
-//! exists. The lane that would have caught it was `check.sh comprotocols`
-//! and `check.sh` was deleted on 2026-09-10, so the coupling is held by
-//! prose on both sides: that file's docstring carries the other half and
-//! names these three constants. Re-capture rather than hand-edit — a frame
-//! edited to agree with this parser is the shared-codec bug it was captured
-//! to avoid. PLAN-904.01.
+//! **THE THREE `RSP_*` ARRAYS ARE A RECORDING OF `aes70_device.py`'S OUTPUT**,
+//! so an edit to a field width there would leave the fixture answering and
+//! these arrays a record of a device that no longer exists. The root's
+//! `./.apk.scripts/check.sh aes70-frames` asks that device the same three
+//! questions and fails on any differing byte. Re-capture rather than
+//! hand-edit — a frame edited to agree with this parser is the shared-codec
+//! bug it was captured to avoid. PLAN-904.01.
 //!
 //! No AES70 hardware answered any of this. DONE-PLAN-578.01 established
 //! that nothing on this bench speaks OCP.1, and the device above is the
