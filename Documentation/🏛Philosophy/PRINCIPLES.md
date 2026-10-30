@@ -24,5 +24,5 @@ The rules this bridge keeps, each pointed at the code that keeps it. Ecosystem r
 
 - **Parameters are counted, not decoded.** Every event carries `parameters_len`, never the value; a subscriber learns *that* a property changed, not *to what* (`SRC/src/event.rs`).
 - **Subscriptions are to fixed object numbers.** `subscribe_onos = 1, 100` is the DeviceManager and the root block; the bridge does not walk the block tree, so a change on a member object is reported only if the device forwards it there.
-- **The bridge never calls `apk_plugin_runner::tick()`.** A wedged tokio runtime that does not return is invisible to the runner's stall watchdog (`SRC/src/bin/apk-aes70.rs`).
+- **Only the pump ticks.** `run_aes70_bridge` calls `apk_plugin_runner::tick()` on every pass, waking at least every 5 s (`PUMP_WAKE`), so a pump that stops coming round is a stall exit; the reconnect supervisor does not tick, so a supervisor wedged while the pump idles is not caught (`SRC/src/bin/apk-aes70.rs`).
 - **Live events are not retained** (`republish` publishes QoS 1, retain false), so a subscriber that arrives late sees nothing until the device next speaks.

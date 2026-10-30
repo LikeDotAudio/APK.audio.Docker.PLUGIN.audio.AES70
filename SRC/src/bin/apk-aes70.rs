@@ -15,6 +15,10 @@
 
 use apk_plugin_runner::republish::{publisher, republish, PublishTally};
 
+/// How long the pump waits for an event before it comes round to tick anyway.
+/// Well inside the runner's default 120 s stall window.
+const PUMP_WAKE: std::time::Duration = std::time::Duration::from_secs(5);
+
 fn main() {
     apk_plugin_runner::serve(
         apk_plugin_runner::Plugin {
@@ -79,7 +83,18 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
         // HERE — the retained config and the live events name one address.
         // PLAN-796.01.
         let aes70_prefix = apkaudio_aes70::configured_topic();
-        while let Some(aes70_event) = aes70_rx.recv().await {
+        // THE PUMP TICKS THE RUNNER'S WATCHDOG. Waiting with a timeout, not a
+        // bare `recv`, because a target that says nothing for an hour is idle,
+        // not wedged — the pass still comes round to tick. A pump that does
+        // not come round (a publish that never returns) goes quiet past
+        // `APK_PLUGIN_STALL_SECS` and the runner exits, so the container restarts.
+        loop {
+            apk_plugin_runner::tick();
+            let aes70_event = match tokio::time::timeout(PUMP_WAKE, aes70_rx.recv()).await {
+                Ok(Some(event)) => event,
+                Ok(None) => break,
+                Err(_) => continue,
+            };
             let topic = format!("{}/{}", aes70_prefix, aes70_event.address);
             let payload = aes70_event.value.to_string();
             if republish(&aes_mqtt, &mut aes_failures, &topic, &payload) {
