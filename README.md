@@ -1,15 +1,60 @@
 # APK:plugin:AES70
 
-The AES70 bridge — OCP.1 over TCP republished under the crate's configured topic, one container.
+The AES70 bridge — it reads OCP.1 frames from one device over TCP and republishes each message under the crate's configured topic, one container.
 
 | | |
 |---|---|
-| **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs a binary from the shared plugin image built by `APK:discovery` |
-| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) — bin `apk-aes70`; oaRustCore and the plugin image build it |
-| **Profile** | `control` |
-| **Talks to** | the broker; the OCP.1 device in `config.ini` (`APK_AES70_HOST` / `APK_AES70_PORT`) |
+| **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs `apk-aes70` from the shared plugin image built by `PODS/POD.THICK/DISCOVERY.Engine/Docker/Dockerfile` |
+| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) — crate `apkaudio-aes70`, bin `apk-aes70` (under `apk-plugin-runner`); a member of `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml`. oaRustCore also links it with `--features python` and mounts the parser as `aes70_ocp1` (`oaAES70Core_rs`) |
+| **Family / Category** | PLUGINS — control protocol bridge |
+| **Profile** | `control`; `DISCOVERY.Engine/Docker/docker-compose.yml` `include:`s this compose file |
+| **Talks to** | the broker; the OCP.1 device at `config.ini`'s `host:port` (127.0.0.1:50014), or `APK_AES70_HOST` / `APK_AES70_PORT` |
+| **Ports** | none — one outbound TCP client, host networking so `127.0.0.1` still means the host |
 
-Was a pump in `orchestrator/src/services/bridges.rs`. Host networking so `127.0.0.1` in `config.ini` still means the host. Moved into its own container by PLAN-3316.01 (step 6.4).
+Was a pump in `orchestrator/src/services/bridges.rs`. Moved into its own container by PLAN-3316.01 (step 6.4). The bench device it is usually pointed at is `PODS/POD.protocols/PROTOCOL.DEV.AES70`.
+
+## What it does
+
+The bridge connects, reads, and never writes to the device: the only frame this crate can build is `encode_command_rrq`, and only the Device-depth self test sends it. Every whole frame read is parsed by the one OCP.1 reader and each message becomes one publish under `<topic>` (`APK.audio/System/Protocols/aes70`):
+
+| Message | Address under `<topic>/` | Payload |
+|---|---|---|
+| Command | `ONO/<target>/Method/<method>` | `{handle, parameters_len}` |
+| Notification | `ONO/<emitter>/Event/<event>` | `{parameters_len}` |
+| Response | `Handle/<handle>/Status/<status>` | `{handle, status, parameters_len}` |
+| KeepAlive | `KeepAlive` | `{heartbeat_ms}` |
+
+Parameters are counted, not decoded. `apk-plugin-runner` adds the plugin's own `config`, `status`, `host` and self-test topics.
+
+| File | What is in it |
+|---|---|
+| `SRC/src/wire/` | the ten-byte OCP.1 header (SyncVal `0x3B`, version, PduSize, PduType, MessageCount) and the four message layouts the PduType selects; `encode_command_rrq` |
+| `SRC/src/stream/` | `Ocp1Reader` — turns a TCP byte stream into whole frames; `frame_status` tells *short, wait* from *wrong, refuse* |
+| `SRC/src/agent/` | `Aes70Agent::start` — a session per connection, reconnecting with `apkaudio_contracts::broker_backoff` pacing for as long as anyone listens; a peer silent for `idle_timeout_ms` (30 s) is given up on |
+| `SRC/src/event.rs` | `event_for` — the bus address contract above |
+| `SRC/src/config.rs` | `configured_target`, `configured_topic`, `configured_idle_timeout` — all read the `config.ini` baked in with `include_str!` |
+| `SRC/src/ocp1.rs` | (feature `python`) `OcaParser.decode(bytes)` over the same `parse_pdu` |
+| `SRC/src/self_test.rs` | own-depth checks on captured frames; one Device-depth check that sends GetModelDescription to the device and parses the answer |
+
+## Build and test
+
+```sh
+cd PODS/POD.THICK/DISCOVERY.Engine/SRC
+cargo test -p apkaudio-aes70            # 38 tests, on captured or third-party frames (src/test_fixtures.rs)
+COMPOSE_PROFILES=control docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml' up -d --build
+```
+
+Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 38 passed.
+
+## Philosophy
+
+- **Fixtures come off the wire, never from the parser.** Every test frame is captured from `aes70_device.py` or produced by the vendored aes70py encoder; a hand-built frame would grade the parser against its own misunderstanding, which is how an eight-byte header passed for a year (`SRC/src/lib.rs` header, `SRC/src/test_fixtures.rs`).
+- **One parser.** The Python door calls `parse_pdu`; the copy it used to carry is gone (`SRC/src/ocp1.rs` header).
+- **Short is waited on, wrong is refused.** A frame that is not whole yet is held; a frame that can never be one drops the connection rather than hanging it (`SRC/src/stream/frame_status.rs`, `SRC/src/lib.rs`).
+- **Keep going on error.** A refused connect, a remote close, a transport error, a reader fault or a silent peer each end one session, and the supervisor reconnects, paced, for as long as the channel has a receiver; a config that cannot parse returns, so the container's restart policy shows it (`SRC/src/agent/supervisor.rs`, `SRC/src/bin/apk-aes70.rs`).
+- **One declaration of each fact.** The target, the topic and the idle timeout are read from the crate's own `config.ini`, so the retained config and the live events name one address (`SRC/src/config.rs`; PLAN-796.01, PLAN-836.01).
+- **The address is the contract.** `event_for` is a free function so the bus addresses can be asserted without a device (`SRC/src/event.rs`).
+- **A Device check that finds nothing says so.** The Device-depth self test fails when no device answers instead of skipping, because the depth was asked for (`SRC/src/self_test.rs`, `device_answers_ocp1`).
 
 ---
 

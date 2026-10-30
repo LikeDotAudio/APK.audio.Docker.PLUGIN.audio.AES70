@@ -15,7 +15,7 @@
 //!   writes the sync byte, the version, the size, the PduType and the
 //!   count. Nothing here chose a header byte.
 //! * `RSP_*` came off a TCP socket on 127.0.0.1:50014 from
-//!   `APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_device.py`, which writes the
+//!   `PODS/POD.protocols/PROTOCOL.DEV.AES70/SRC/aes70_device.py`, which writes the
 //!   OCP.1 field widths out of AES70-3 and refuses to import aes70py — so
 //!   the requests and the responses agree without sharing a codec.
 //! * `NOTIFICATION` was laid out field by field from upstream's own
