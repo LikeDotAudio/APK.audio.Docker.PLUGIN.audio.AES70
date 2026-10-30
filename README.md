@@ -13,6 +13,8 @@ The AES70 bridge — it reads OCP.1 frames from one device over TCP and republis
 
 Was a pump in `orchestrator/src/services/bridges.rs`. Moved into its own container by PLAN-3316.01 (step 6.4). The bench device it is usually pointed at is `PODS/POD.protocols/PROTOCOL.DEV.AES70`.
 
+**Wiki:** [Documentation/README.md](Documentation/README.md) — principles (with the code that keeps each), architecture, delivery.
+
 ## What it does
 
 On every connect the bridge opens the conversation, then reads: it sends a KeepAlive announcing `keepalive_s` (10 s) and re-sends it on that interval, and asks OcaSubscriptionManager (ONo 4) for `AddSubscription2` on the PropertyChanged event of each object in `subscribe_onos` (1, 100), retrying once as the AES70-2015 `AddSubscription` when a device refuses. A device that only talks after negotiation is heard from, and a quiet one answers the KeepAlive inside `idle_timeout_ms`. The Device-depth self test sends one more frame, `encode_command_rrq` (GetModelDescription), to the same `host:port` the bridge dials — the environment override included. Every whole frame read is parsed by the one OCP.1 reader and each message becomes one publish under `<topic>` (`APK.audio/System/Protocols/aes70`):

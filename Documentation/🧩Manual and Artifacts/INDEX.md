@@ -5,5 +5,8 @@ How to use it and how it is built.
 ← [Wiki home](../README.md)
 
 <!-- wiki:index -->
-_Nothing filed here yet._
+| Page | What |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — PLUGIN.AES70 |
+| [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.AES70 |
 <!-- /wiki:index -->
