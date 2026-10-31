@@ -20,7 +20,7 @@ cargo check -p apkaudio-aes70 --features python
 COMPOSE_PROFILES=control docker compose -f PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml config -q
 ```
 
-On push, `.github/workflows/ci.yml` runs the SDK's `plugin-ci.yml@sdk-v0.7` (pinned to the dependency tag); that workflow copies `sdk/docker/plugin-volumes.yml`, which `sdk-v0.7` carries, so the standalone compose check resolves.
+On push, `.github/workflows/ci.yml` runs the SDK's `plugin-ci.yml@sdk-v0.9` (pinned to the dependency tag); that workflow copies `sdk/docker/plugin-volumes.yml`, which `sdk-v0.9` carries, so the standalone compose check resolves.
 
 At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoing/selftest_run`; the Device depth needs a device at `target()`. `python3 .apk.scripts/smoke.py PODS/POD.THICK/PLUGINS/PLUGIN.AES70` writes [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md) (pushed? container healthy?).
 
@@ -58,3 +58,4 @@ At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoin
 
 The plugin ships in the shared plugin image `apk-plugins:local` (DISCOVERY.Engine) as container `Plugin-AES70`.
 - **SDK repinned to `sdk-v0.7`** (a516385) — `SRC/Cargo.toml` takes the runner and contracts, and `.github/workflows/ci.yml` calls `plugin-ci.yml`, at the same tag; it ships `docker/plugin-volumes.yml`, so plugin CI's standalone compose check resolves. Verified 2026-10-31: `git archive HEAD` alone, `cargo test` against GitHub — 46 pass; plugin-ci's compose step reproduced (`plugin-base.yml` + `plugin-volumes.yml` from `sdk-v0.7`, `docker compose config -q`) passes.
+- **SDK `sdk-v0.9`** (PLAN-3432.01) — `SRC/Cargo.toml` takes the SDK at `tag = "sdk-v0.9"`; `.github/workflows/ci.yml` calls `plugin-ci.yml@sdk-v0.9`. Verified 2026-10-31: the tree alone (`git archive`, no `.cargo` patch) against GitHub, `cargo test --workspace --locked` in `SRC` — 46 pass; one `apkaudio-contracts` in the lock.
