@@ -38,6 +38,11 @@ At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoin
 - `cargo check --features python` is not part of any routine; the pyo3 door is exercised only when oaRustCore is built, which the NODE.BareMetal image does (its build imports `oaRustCore.aes70_ocp1`).
 - Re-capturing the `RSP_*` fixtures after a change to `aes70_device.py` is manual (see `SRC/src/test_fixtures.rs`).
 
+## Delivered 2026-10-31: portable file names (no `:` `|` or case twins)
+
+- The monorepo now checks out on Windows and macOS: no tracked name holds `<>:"|?*`, a trailing dot or space, a device name or a case-only twin. Colon folders became dot folders (the POD.x convention).
+- References to the renamed folders updated (`K8.runner.py`). Docs/comments only, no behaviour change.
+
 ## Delivered from the 2026-10-30 audit
 - **Release tag `aes70-v0.2.0`** — pushed 2026-10-31 with the owner's go-ahead.
 
