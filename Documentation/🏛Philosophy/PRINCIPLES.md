@@ -21,7 +21,7 @@ The rules this bridge keeps, each pointed at the code that keeps it. Ecosystem r
 | **Keys declared are keys read.** No `topic_listen` / `topic_publish` / `topic_ignore` in `config.ini`, because the bus ledger renders them as subscriptions and this crate subscribes to nothing. | `SRC/config.ini` (comment block) |
 
 | **The bus contract is data, and versioned.** Every payload says `"v": 1`; the topic + payload list for every captured frame is `SRC/vectors/bus_contract.json`, and a change to either fails a test until the vector is regenerated on purpose. A payload change bumps `PAYLOAD_VERSION` and the crate `version` together (0.2.0 added `v`). | `SRC/src/event.rs` (`PAYLOAD_VERSION`); `SRC/src/event/tests.rs` |
-| **CI in step with the dependencies.** The reusable workflow is pinned to the same SDK tag the crate depends on (`plugin-ci.yml@sdk-v0.5`); bump both together. | `.github/workflows/ci.yml`; `SRC/Cargo.toml` |
+| **CI in step with the dependencies.** The reusable workflow is pinned to the same SDK tag the crate depends on (`plugin-ci.yml@sdk-v0.7`); bump both together. | `.github/workflows/ci.yml`; `SRC/Cargo.toml` |
 
 ## Kept by design
 
