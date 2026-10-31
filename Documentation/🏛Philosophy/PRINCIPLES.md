@@ -20,6 +20,13 @@ The rules this bridge keeps, each pointed at the code that keeps it. Ecosystem r
 | **A config that cannot parse is a loud exit.** `run_aes70_bridge` returns, the runner exits non-zero, the restart policy shows it. | `SRC/src/bin/apk-aes70.rs` (`run_aes70_bridge`) |
 | **Keys declared are keys read.** No `topic_listen` / `topic_publish` / `topic_ignore` in `config.ini`, because the bus ledger renders them as subscriptions and this crate subscribes to nothing. | `SRC/config.ini` (comment block) |
 
+| **The bus contract is data, and versioned.** Every payload says `"v": 1`; the topic + payload list for every captured frame is `SRC/vectors/bus_contract.json`, and a change to either fails a test until the vector is regenerated on purpose. A payload change bumps `PAYLOAD_VERSION` and the crate `version` together (0.2.0 added `v`). | `SRC/src/event.rs` (`PAYLOAD_VERSION`); `SRC/src/event/tests.rs` |
+| **CI in step with the dependencies.** The reusable workflow is pinned to the same SDK tag the crate depends on (`plugin-ci.yml@sdk-v0.5`); bump both together. | `.github/workflows/ci.yml`; `SRC/Cargo.toml` |
+
+## Kept by design
+
+- **The build is the pod's, not this repo's.** `Docker/docker-compose.yml` `extends: ../../../DISCOVERY.Engine/Docker/plugin-base.yml` and includes `plugin-volumes.yml` beside it; the crate is built as `members/PLUGIN.AES70` of the DISCOVERY.Engine workspace, whose `[patch]` points the SDK tag at the local runner and contracts. That is the house plugin pattern (`.apk.scripts/plugin_standalone.py` docstring): one image, one lockfile, one base service for every plugin, and a standalone `git archive` still builds against the SDK tag. A copy of the base service here would be the thing that drifts.
+
 ## Where the code falls short
 
 - **Parameters are counted, not decoded.** Every event carries `parameters_len`, never the value; a subscriber learns *that* a property changed, not *to what* (`SRC/src/event.rs`).

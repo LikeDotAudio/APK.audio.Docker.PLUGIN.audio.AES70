@@ -65,7 +65,7 @@ pub use config::{
     configured_idle_timeout, configured_keepalive, configured_subscriptions, configured_target,
     configured_topic, target,
 };
-pub use event::Aes70Event;
+pub use event::{Aes70Event, PAYLOAD_VERSION};
 pub use stream::{frame_status, FrameStatus, Ocp1Reader, ReaderFault};
 pub use wire::{
     encode_add_subscription, encode_add_subscription2, encode_command_rrq, encode_keepalive, parse_pdu,

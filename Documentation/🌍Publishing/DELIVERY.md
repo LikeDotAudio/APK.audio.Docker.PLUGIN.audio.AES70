@@ -15,8 +15,12 @@ By hand, before a push — nothing runs it automatically:
 
 ```sh
 cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test -p apkaudio-aes70
+cargo test -p apkaudio-aes70          # 46 tests, incl. the bus-contract vector
+cargo check -p apkaudio-aes70 --features python
+COMPOSE_PROFILES=control docker compose -f PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml config -q
 ```
+
+On push, `.github/workflows/ci.yml` runs the SDK's `plugin-ci.yml@sdk-v0.5` (pinned to the dependency tag). Note: that workflow copies `sdk/docker/plugin-volumes.yml`, which the SDK carries only from its next tag — until then a standalone CI run of this compose fails at that step.
 
 At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoing/selftest_run`; the Device depth needs a device at `target()`. `python3 .apk.scripts/smoke.py PODS/POD.THICK/PLUGINS/PLUGIN.AES70` writes [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md) (pushed? container healthy?).
 
@@ -33,3 +37,17 @@ At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoin
 - No registry: the image is built on each bench.
 - `cargo check --features python` is not part of any routine; the pyo3 door is exercised only when oaRustCore is built, which the NODE.BareMetal image does (its build imports `oaRustCore.aes70_ocp1`).
 - Re-capturing the `RSP_*` fixtures after a change to `aes70_device.py` is manual (see `SRC/src/test_fixtures.rs`).
+
+## Delivered from the 2026-10-30 audit
+
+- **CI pinned to the SDK tag** — `.github/workflows/ci.yml` now calls `plugin-ci.yml@sdk-v0.5`, the same tag `SRC/Cargo.toml` depends on; the rule "bump both together" is in PRINCIPLES. Verified by reading the workflow; standalone CI of the compose needs the next SDK tag (it carries `plugin-volumes.yml`).
+- **Bus-contract fixture + payload version** — every event payload carries `"v": PAYLOAD_VERSION` (1) (`SRC/src/event.rs`); `SRC/vectors/bus_contract.json` lists, for each captured frame, the exact topic and payload the bridge says; `the_bus_contract_vector_is_what_the_bridge_says` pins it. Consumers (bus ledger, OS panels) can read the JSON without linking the crate. `cargo test -p apkaudio-aes70`: 46 passed.
+- **`configured_topic` is the contract root of our own section** (handoff from W04 for NODE.BareMetal IMPROVEMENTS #4, PLAN-796.01 plugin half) — test `live_events_go_under_the_contract_protocols_root_of_our_own_section` reads the `[aes70]` section from `SRC/config.ini` and asserts `configured_topic() == topics::protocols("aes70", &[])` and that the pump prefixes with it. Passed.
+- **config.ini comment no longer cites another repo's internals** — the `CONTAINER_MODULES … mqtt.rs` reference is replaced by the published rule (`x-apk-plugin: true`; the plugin's runner owns its config/status topics).
+- **Version bumped with the payload change** — `apkaudio-aes70` 0.1.0 → 0.2.0 because `v` was added; the policy is in PRINCIPLES. Publishing a git tag is **Needs owner** (still in the audit).
+- **One MQTT session constructor** — the bin's `publisher(...)` + hand-spawned `broker_backoff::drain` became `apk_plugin_runner::session::Session::new("aes70", "pump")…spawn_drained()` (unique client id per node and process); the now-unused `rumqttc` dependency is dropped. Standalone builds need the next SDK tag (runner `session` module); the monorepo gets it through the engine `[patch]`.
+- **Shared plugin volumes** — the copied `apk-audio-logs` / `mac-lookup-cache` block in `Docker/docker-compose.yml` became `include: ../../../DISCOVERY.Engine/Docker/plugin-volumes.yml`. `docker compose … config -q` passes.
+- **Build owned by the pod** — Kept by design: compose `extends` plugin-base.yml and the engine workspace member/`[patch]` are the house plugin pattern (reason in PRINCIPLES "Kept by design").
+- **Parameters not decoded** — Kept as a stated scope limit; now guarded: decoding is a payload change that must bump `PAYLOAD_VERSION` (and fails the vector test until regenerated).
+
+The plugin ships in the shared plugin image `apk-plugins:local` (DISCOVERY.Engine) as container `Plugin-AES70`.

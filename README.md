@@ -42,11 +42,11 @@ Parameters are counted, not decoded. `apk-plugin-runner` adds the plugin's own `
 
 ```sh
 cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test -p apkaudio-aes70            # 44 tests, on captured or third-party frames (src/test_fixtures.rs)
+cargo test -p apkaudio-aes70            # 46 tests, on captured or third-party frames (src/test_fixtures.rs) + SRC/vectors/bus_contract.json
 COMPOSE_PROFILES=control docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml' up -d --build
 ```
 
-Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 44 passed.
+Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 46 passed.
 
 ## Philosophy
 

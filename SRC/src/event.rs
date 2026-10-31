@@ -6,6 +6,14 @@ use serde_json::{json, Value};
 
 use crate::wire::OcaMessage;
 
+/// The shape of every event payload, said in the payload as `"v"`.
+///
+/// Version 1 counts parameters (`parameters_len`) and decodes none. Decoding a
+/// value is a payload change: bump this, bump the crate `version`, and
+/// regenerate `SRC/vectors/bus_contract.json` — the fixture consumers (bus
+/// ledger, OS panels) check their reading against.
+pub const PAYLOAD_VERSION: u32 = 1;
+
 #[derive(Debug, Clone)]
 pub struct Aes70Event {
     pub address: String,
@@ -36,6 +44,7 @@ pub(crate) fn event_for(message: &OcaMessage<'_>) -> Aes70Event {
         } => Aes70Event {
             address: format!("ONO/{}/Method/{}", target_ono, method_id),
             value: json!({
+                "v": PAYLOAD_VERSION,
                 "handle": handle,
                 "parameters_len": parameters.len()
             }),
@@ -48,6 +57,7 @@ pub(crate) fn event_for(message: &OcaMessage<'_>) -> Aes70Event {
         } => Aes70Event {
             address: format!("ONO/{}/Event/{}", emitter_ono, event_id),
             value: json!({
+                "v": PAYLOAD_VERSION,
                 "parameters_len": parameters.len()
             }),
         },
@@ -59,6 +69,7 @@ pub(crate) fn event_for(message: &OcaMessage<'_>) -> Aes70Event {
         } => Aes70Event {
             address: format!("Handle/{}/Status/{}", handle, status_code),
             value: json!({
+                "v": PAYLOAD_VERSION,
                 "handle": handle,
                 "status": status_code,
                 "parameters_len": parameters.len()
@@ -66,7 +77,7 @@ pub(crate) fn event_for(message: &OcaMessage<'_>) -> Aes70Event {
         },
         OcaMessage::KeepAlive { heartbeat_ms } => Aes70Event {
             address: "KeepAlive".to_string(),
-            value: json!({ "heartbeat_ms": heartbeat_ms }),
+            value: json!({ "v": PAYLOAD_VERSION, "heartbeat_ms": heartbeat_ms }),
         },
     }
 }

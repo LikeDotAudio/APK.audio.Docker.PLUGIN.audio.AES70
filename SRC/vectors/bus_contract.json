@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "frame_hex": "3b00010000001a0100010000001100000007000000010003000600",
+      "name": "CMD_GET_MODEL_DESCRIPTION",
+      "says": [
+        {
+          "payload": {
+            "handle": 7,
+            "parameters_len": 0,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/1/Method/196614"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b0001000000340300010000002b000000070001000941504b2e617564696f000d42656e636820466978747572650005312e302e30",
+      "name": "RSP_MODEL_DESCRIPTION",
+      "says": [
+        {
+          "payload": {
+            "handle": 7,
+            "parameters_len": 33,
+            "status": 0,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/Handle/7/Status/0"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b0001000000190300010000001000000009000100044761696e",
+      "name": "RSP_GET_ROLE",
+      "says": [
+        {
+          "payload": {
+            "handle": 9,
+            "parameters_len": 6,
+            "status": 0,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/Handle/9/Status/0"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b0001000000130300010000000a0000000c0200",
+      "name": "RSP_NOT_IMPLEMENTED",
+      "says": [
+        {
+          "payload": {
+            "handle": 12,
+            "parameters_len": 0,
+            "status": 2,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/Handle/12/Status/2"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b00010000004001000300000011000000010000000a00010005000000001200000002000000140003000401aa00000014000000030000001e0004000101bbccdd",
+      "name": "THREE_COMMANDS",
+      "says": [
+        {
+          "payload": {
+            "handle": 1,
+            "parameters_len": 0,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/10/Method/65541"
+        },
+        {
+          "payload": {
+            "handle": 2,
+            "parameters_len": 1,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/20/Method/196612"
+        },
+        {
+          "payload": {
+            "handle": 3,
+            "parameters_len": 3,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/30/Method/262145"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b000100000022020001000000190000006400050001000002aabb0000006500050001",
+      "name": "NOTIFICATION",
+      "says": [
+        {
+          "payload": {
+            "parameters_len": 0,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/101/Event/327681"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b00010000000b0400010005",
+      "name": "KEEPALIVE_SECONDS",
+      "says": [
+        {
+          "payload": {
+            "heartbeat_ms": 5000,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/KeepAlive"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b00010000000d040001000005dc",
+      "name": "KEEPALIVE_MILLIS",
+      "says": [
+        {
+          "payload": {
+            "heartbeat_ms": 1500,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/KeepAlive"
+        }
+      ]
+    },
+    {
+      "frame_hex": "3b00010000002f010001000000260000000a00000004000300010500000064000100010000041f000100010000010000",
+      "name": "ADD_SUBSCRIPTION_ROOT",
+      "says": [
+        {
+          "payload": {
+            "handle": 10,
+            "parameters_len": 21,
+            "v": 1
+          },
+          "topic": "APK.audio/System/Protocols/aes70/ONO/4/Method/196609"
+        }
+      ]
+    }
+  ],
+  "contract": "apkaudio-aes70 bus events",
+  "payload_version": 1,
+  "retain": false
+}

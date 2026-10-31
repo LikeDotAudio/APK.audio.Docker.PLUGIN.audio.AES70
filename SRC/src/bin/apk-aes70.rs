@@ -13,7 +13,8 @@
 //! `127.0.0.1`, which inside a bridge-networked container is the container —
 //! the compose file points it at the host instead.
 
-use apk_plugin_runner::republish::{publisher, republish, PublishTally};
+use apk_plugin_runner::republish::{republish, PublishTally};
+use apk_plugin_runner::session::Session;
 
 /// How long the pump waits for an event before it comes round to tick anyway.
 /// Well inside the runner's default 120 s stall window.
@@ -62,15 +63,10 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
         aes70_agent.target_ip, aes70_agent.target_port
     );
 
-    let (aes_mqtt, mut aes_conn) = publisher("apkaudio-aes70-publisher", mqtt_host, mqtt_port);
-    std::thread::spawn(move || {
-        apkaudio_contracts::broker_backoff::drain(
-            "aes70-publisher",
-            aes_conn.iter(),
-            |e| matches!(e, rumqttc::ConnectionError::ConnectionRefused(_)),
-            |_| {},
-        );
-    });
+    // THE RUNNER'S ONE SESSION CONSTRUCTOR (audit 2026-10-30): a unique client
+    // id per node and process, broker credentials and the backoff drain — the
+    // block this file used to build by hand around `publisher`.
+    let aes_mqtt = Session::new("aes70", "pump").to(mqtt_host, mqtt_port).capacity(10).spawn_drained();
 
     runtime.block_on(async move {
         let (aes70_tx, mut aes70_rx) = tokio::sync::mpsc::channel(100);
