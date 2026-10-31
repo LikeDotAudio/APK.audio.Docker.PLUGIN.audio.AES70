@@ -7,7 +7,7 @@ How to use it and how it works inside. The repo [README](../../README.md) has th
 ## Using it
 
 1. Point it at a device: `config.ini`'s `host`/`port` (127.0.0.1:50014, the bench fixture `PODS/POD.protocols/PROTOCOL.DEV.AES70/SRC/aes70_device.py`), or `APK_AES70_HOST` / `APK_AES70_PORT` in the container's environment.
-2. Start it with the `control` role: `COMPOSE_PROFILES=control docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml' up -d`, or DockTor's `K8:runner.py up` on a node that declares `control`.
+2. Start it with the `control` role: `COMPOSE_PROFILES=control docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.AES70/Docker/docker-compose.yml' up -d`, or DockTor's `K8.runner.py up` on a node that declares `control`.
 3. Watch `APK.audio/System/Protocols/aes70/#`: `ONO/<target>/Method/<method>`, `ONO/<emitter>/Event/<event>`, `Handle/<h>/Status/<s>`, `KeepAlive`.
 
 ## Entry point
