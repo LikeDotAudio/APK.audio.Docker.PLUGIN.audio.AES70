@@ -39,6 +39,7 @@ At run time: the runner's self test on `APK.audio/System/Protocols/aes70/outgoin
 - Re-capturing the `RSP_*` fixtures after a change to `aes70_device.py` is manual (see `SRC/src/test_fixtures.rs`).
 
 ## Delivered from the 2026-10-30 audit
+- **Release tag `aes70-v0.2.0`** — pushed 2026-10-31 with the owner's go-ahead.
 
 - **CI pinned to the SDK tag** — `.github/workflows/ci.yml` now calls `plugin-ci.yml@sdk-v0.5`, the same tag `SRC/Cargo.toml` depends on; the rule "bump both together" is in PRINCIPLES. Verified by reading the workflow; standalone CI of the compose needs the next SDK tag (it carries `plugin-volumes.yml`).
 - **Bus-contract fixture + payload version** — every event payload carries `"v": PAYLOAD_VERSION` (1) (`SRC/src/event.rs`); `SRC/vectors/bus_contract.json` lists, for each captured frame, the exact topic and payload the bridge says; `the_bus_contract_vector_is_what_the_bridge_says` pins it. Consumers (bus ledger, OS panels) can read the JSON without linking the crate. `cargo test -p apkaudio-aes70`: 46 passed.
