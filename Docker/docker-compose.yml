@@ -28,6 +28,10 @@ services:
     # WHAT THIS IS, said by the container itself (PLAN-3409.01): DockTor reads
     # these with docker inspect, so its purpose and endpoint panes keep no list.
     labels:
+      # HOW THE DISCOVERY ENGINE RAISES IT (ROAD-3437 step 3A): its launch table
+      # is these two labels, equal to config.ini [aes70] raise/serves (check.sh raise-labels).
+      audio.apk.raise: "on-sighting"
+      audio.apk.serves: "aes70"
       audio.apk.purpose: "The AES70 (OCP.1) bridge"
       audio.apk.purpose.what: "apk-aes70: one outbound OCP.1 TCP client to the device named in config.ini (APK_AES70_HOST / APK_AES70_PORT), republishing it under the plugin's topic. Host networking so 127.0.0.1 in config.ini still means the host; it listens on nothing."
       audio.apk.purpose.why: "An AES70 device speaks OCP.1, not MQTT. Without this bridge its parameters are not on the bus and nothing on the bench can read or move them."
