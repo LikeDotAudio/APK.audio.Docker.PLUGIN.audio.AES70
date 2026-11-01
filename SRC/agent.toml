@@ -1,0 +1,31 @@
+# Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
+# MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
+#
+# WHAT THIS AGENT IS, compiled into apk-aes70 by
+# `apk_plugin_runner::__declare_manifest!("agent.toml")` in src/bin/apk-aes70.rs
+# (apkaudio_contracts::embedded_manifest!, ROAD-3478). Not read at run time:
+# the image carries the binary, not this file.
+
+[agent]
+name = "aes70"
+kind = "protocol"
+title = "AES70 / OCP.1 bridge"
+status = "live"
+summary = "Holds an OCP.1 (AES70 over TCP) session to the configured device, subscribes to the listed objects' PropertyChanged events and republishes every event it reads."
+
+[telemetry]
+# GET /status and GET /telemetry on 127.0.0.1:8192 (host networking, so this
+# is the node's loopback and NODE.BareMetal's supervisor reads it). A PACKET is
+# one non-empty TCP read of OCP.1 bytes from the device (agent/session.rs, the
+# `Ok(size)` arm of the session read loop) — whole frames or not. `running`
+# until the first, `serving` after; `failed` when the config does not parse or
+# no tokio runtime starts (bin/apk-aes70.rs). APK_TELEMETRY_PORT moves it; 0
+# turns it off.
+port = 8192
+
+[config]
+# Every key of config.ini's [aes70] that code reads: `raise` by
+# apk-plugin-runner (module_raise); `host`, `port`, `idle_timeout_ms`,
+# `keepalive_s` and `subscribe_onos` by config.rs. NOT listed, because nothing
+# reads it: `enabled`. The manifest test asserts unread_config_keys == Some(1).
+reads = ["raise", "host", "port", "idle_timeout_ms", "keepalive_s", "subscribe_onos"]

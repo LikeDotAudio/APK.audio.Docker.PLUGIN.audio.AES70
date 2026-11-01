@@ -137,6 +137,10 @@ impl Aes70Agent {
             match read {
                 Ok(0) => return Ok(Session { end: SessionEnd::RemoteClosed, delivered }),
                 Ok(size) => {
+                    // TRAFFIC, counted for the loopback telemetry (ROAD-3478):
+                    // one read of OCP.1 bytes from the device, whole frames or
+                    // not — the device spoke on the wire this agent watches.
+                    apk_plugin_runner::loopback::packet_received();
                     // The events parsed before a fault are delivered whatever
                     // the outcome: a bad frame does not unmake the good ones
                     // that arrived in front of it in the same read.

@@ -12,6 +12,11 @@
 //! / `APK_AES70_PORT` say otherwise. The override exists because the file says
 //! `127.0.0.1`, which inside a bridge-networked container is the container —
 //! the compose file points it at the host instead.
+//!
+//! `__declare_manifest!("agent.toml")` (ROAD-3478): the manifest is compiled
+//! in, and the runner serves `GET /status` / `GET /telemetry` on
+//! 127.0.0.1:8192 — `running` until the first OCP.1 bytes from the device,
+//! `serving` after.
 
 use apk_plugin_runner::republish::{republish, PublishTally};
 use apk_plugin_runner::session::Session;
@@ -23,6 +28,7 @@ const PUMP_WAKE: std::time::Duration = std::time::Duration::from_secs(5);
 fn main() {
     // This crate's own name and version into `incoming/api` (PLAN-3407.01).
     apk_plugin_runner::stamp!();
+    apk_plugin_runner::__declare_manifest!("agent.toml");
     apk_plugin_runner::serve(
         apk_plugin_runner::Plugin {
             token: "aes70",
@@ -48,6 +54,7 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
         Ok(agent) => agent,
         Err(why) => {
             eprintln!("🔊❌ [AES70 AGENT] not started -- {why}");
+            apk_plugin_runner::loopback::fatal(format!("not started: {why}"));
             return;
         }
     };
@@ -55,6 +62,7 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
         Ok(runtime) => runtime,
         Err(why) => {
             eprintln!("🛑 [AES70] no tokio runtime: {why}");
+            apk_plugin_runner::loopback::fatal(format!("no tokio runtime: {why}"));
             return;
         }
     };

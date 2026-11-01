@@ -174,6 +174,19 @@ pub fn configured_idle_timeout() -> Duration {
 mod tests {
     use super::*;
 
+    /// The manifest the binary compiles in parses, declares the loopback port
+    /// and lists every key of config.ini's [aes70] that code reads (ROAD-3478).
+    /// One is read by nothing and honestly counted: `enabled`.
+    #[test]
+    fn the_compiled_in_manifest_parses_and_reads_every_config_key() {
+        let manifest = apkaudio_contracts::embedded_manifest!().expect("agent.toml parses");
+        assert_eq!(manifest.name, "aes70");
+        assert_eq!(manifest.telemetry_port, 8192);
+        let config = apk_plugin_runner::ini_to_json(include_str!("../config.ini"));
+        let keys: Vec<&str> = config["aes70"].as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(manifest.unread_config_keys(keys), Some(1), "[aes70] keys nothing reads: enabled — and no others");
+    }
+
     #[test]
     fn the_override_moves_the_target_and_an_empty_one_does_not() {
         let file = configured_target().unwrap();
