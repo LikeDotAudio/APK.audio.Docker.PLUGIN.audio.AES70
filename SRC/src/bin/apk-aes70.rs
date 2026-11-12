@@ -53,7 +53,7 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
     let aes70_agent = match agent() {
         Ok(agent) => agent,
         Err(why) => {
-            eprintln!("🔊❌ [AES70 AGENT] not started -- {why}");
+            apk_plugin_runner::elog!(error, "🔊❌ [AES70 AGENT] not started -- {why}");
             apk_plugin_runner::loopback::fatal(format!("not started: {why}"));
             return;
         }
@@ -61,7 +61,7 @@ fn run_aes70_bridge(mqtt_host: &str, mqtt_port: u16) {
     let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
         Ok(runtime) => runtime,
         Err(why) => {
-            eprintln!("🛑 [AES70] no tokio runtime: {why}");
+            apk_plugin_runner::elog!(error, "🛑 [AES70] no tokio runtime: {why}");
             apk_plugin_runner::loopback::fatal(format!("no tokio runtime: {why}"));
             return;
         }

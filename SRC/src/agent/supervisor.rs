@@ -127,7 +127,8 @@ impl Aes70Agent {
             // written out here, and again in two other async agents, until
             // PLAN-1019.01 moved it beside the curve it belongs to.
             if retry.is_news(&reason, &mut last_reason) {
-                eprintln!(
+                apk_plugin_runner::elog!(
+                    warn,
                     "🔊⚙️ [AES70 AGENT] {reason} — reconnecting in {:?}",
                     retry.wait
                 );
