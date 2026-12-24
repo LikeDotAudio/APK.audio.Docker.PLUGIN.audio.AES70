@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — PLUGIN.AES70 |
+| [INTERFACES.md](INTERFACES.md) | APK.audio.Docker.PLUGIN.audio.AES70 — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.AES70 |
 <!-- /wiki:index -->
