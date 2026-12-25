@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — PLUGIN.AES70 |
 | [INTERFACES.md](INTERFACES.md) | APK.audio.Docker.PLUGIN.audio.AES70 — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | PLUGIN.AES70 manual |
 | [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.AES70 |
 <!-- /wiki:index -->

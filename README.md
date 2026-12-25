@@ -5,7 +5,7 @@ The AES70 bridge — it reads OCP.1 frames from one device over TCP and republis
 | | |
 |---|---|
 | **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs `apk-aes70` from the shared plugin image built by `PODS/POD.THICK/DISCOVERY.Engine/Docker/Dockerfile` |
-| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) — crate `apkaudio-aes70`, bin `apk-aes70` (under `apk-plugin-runner`); a member of `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml`. oaRustCore also links it with `--features python` and mounts the parser as `aes70_ocp1` (`oaAES70Core_rs`) |
+| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.audio.Docker.PLUGIN.audio.AES70.git) — crate `apkaudio-aes70`, bin `apk-aes70` (under `apk-plugin-runner`); a member of `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml`. The `python` feature builds a pyo3 door (`aes70_ocp1`); oaRustCore no longer links it (2026-10-30 audit) |
 | **Family / Category** | PLUGINS — control protocol bridge |
 | **Profile** | `control`; `DISCOVERY.Engine/Docker/docker-compose.yml` `include:`s this compose file |
 | **Talks to** | the broker; the OCP.1 device at `config.ini`'s `host:port` (127.0.0.1:50014), or `APK_AES70_HOST` / `APK_AES70_PORT` |
@@ -65,3 +65,10 @@ Checked 2026-10-30: `cargo test -p apkaudio-aes70` — 46 passed.
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 2/2 since 2026-10-30 14:44 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
 <!-- /wiki:smoke -->
+
+## Documentation
+
+- [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) (Simplified Technical English, with screenshot)
+- [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md)
+- [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md)
+- [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)

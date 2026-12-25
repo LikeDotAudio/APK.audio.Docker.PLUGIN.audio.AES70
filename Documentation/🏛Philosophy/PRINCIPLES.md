@@ -9,7 +9,7 @@ The rules this bridge keeps, each pointed at the code that keeps it. Ecosystem r
 | Principle | Where the code keeps it |
 |---|---|
 | **Fixtures come off the wire, never from the parser.** Every test frame is captured from `aes70_device.py` or encoded by the vendored upstream aes70py; the four writers are asserted byte-for-byte against upstream frames. | `SRC/src/test_fixtures.rs` (provenance block); `SRC/src/wire/encode.rs` tests `our_encoder_reproduces_the_upstream_frame_byte_for_byte`, `the_session_opening_pdus_match_upstream_byte_for_byte` |
-| **One parser.** The pyo3 door (`--features python`, linked by oaRustCore) calls the same `parse_pdu`. | `SRC/src/wire/parse.rs:129`; `SRC/src/ocp1.rs` |
+| **One parser.** The pyo3 door (`--features python`; oaRustCore stopped linking it in the 2026-10-30 audit) calls the same `parse_pdu`. | `SRC/src/wire/parse.rs:129`; `SRC/src/ocp1.rs` |
 | **Short is waited on, wrong is refused.** An incomplete frame is held; one that can never be a frame drops the connection. A buffer past the cap is `Stalled`. | `SRC/src/stream/frame_status.rs:48`; `SRC/src/stream/reader.rs:52` (`push`) |
 | **Keep going on error.** Refused connect, remote close, transport error, reader fault and silence each end one session; the supervisor reconnects, paced by `broker_backoff`, for as long as the channel has a receiver. | `SRC/src/agent/supervisor.rs:53` (`start`); `SRC/src/agent/session.rs` (`SessionEnd`) |
 | **Silence has a clock.** A connected peer that says nothing for `idle_timeout_ms` ends the session as `Idle`. | `SRC/src/config.rs:157`; `SRC/src/agent/session.rs:72` (`timeout_at`) |
@@ -21,7 +21,7 @@ The rules this bridge keeps, each pointed at the code that keeps it. Ecosystem r
 | **Keys declared are keys read.** No `topic_listen` / `topic_publish` / `topic_ignore` in `config.ini`, because the bus ledger renders them as subscriptions and this crate subscribes to nothing. | `SRC/config.ini` (comment block) |
 
 | **The bus contract is data, and versioned.** Every payload says `"v": 1`; the topic + payload list for every captured frame is `SRC/vectors/bus_contract.json`, and a change to either fails a test until the vector is regenerated on purpose. A payload change bumps `PAYLOAD_VERSION` and the crate `version` together (0.2.0 added `v`). | `SRC/src/event.rs` (`PAYLOAD_VERSION`); `SRC/src/event/tests.rs` |
-| **CI in step with the dependencies.** The reusable workflow is pinned to the same SDK tag the crate depends on (`plugin-ci.yml@sdk-v0.7`); bump both together. | `.github/workflows/ci.yml`; `SRC/Cargo.toml` |
+| **CI in step with the dependencies.** The reusable workflow is pinned to the same SDK tag the crate depends on (`plugin-ci.yml@sdk-v2.5`); bump both together. | `.github/workflows/ci.yml`; `SRC/Cargo.toml` |
 
 ## Kept by design
 
