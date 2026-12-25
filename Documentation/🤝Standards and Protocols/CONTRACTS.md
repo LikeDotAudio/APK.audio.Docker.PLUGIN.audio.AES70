@@ -50,3 +50,21 @@ A `topic` key moves the root (`src/config.rs:117`).
 ## Container and standards
 
 `Plugin-AES70`, profile `control`, labels `audio.apk.raise=on-sighting`, `audio.apk.serves=aes70`. AES70 (OCA) and OCP.1 (AES70-3), 2015 and 2018 subscription methods. Dependencies are at `sdk-v2.5`.
+
+## Test vectors and test switch
+
+| Item | Value | Kept at |
+|---|---|---|
+| `vectors/bus_contract.json` | `{contract, payload_version, retain, cases[{name, frame_hex, says[{topic, payload}]}]}`: the bytes-to-bus contract | `src/event/tests.rs:118` |
+| `APK_AES70_REGEN_VECTORS` | when set, the test writes that file again; else the test compares it | `src/event/tests.rs:120` |
+
+## Process
+
+The binary `apk-aes70` compiles in `config.ini` and `agent.toml`. It runs one bridge, `run_aes70_bridge`, on the runner (`src/bin/apk-aes70.rs:32`). The runner arguments are `--help` and `--version`. `APK_PLUGIN_STALL_SECS` ends a pump that stops.
+
+## Log lines and problem records (shared runner)
+
+| Topic | Direction | Retained | Content | Kept by (engine tree) |
+|---|---|---|---|---|
+| `APK.audio/System/Log/aes70/{level}` | publish | no | contract `LogLine`: every line the runner or `elog!` prints | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:5`, `:273` |
+| `APK.audio/System/Problems/aes70/{key}` | publish, clear | yes | contract `ProblemRecord`: raised while a fault lasts | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:177`, `:185` |
